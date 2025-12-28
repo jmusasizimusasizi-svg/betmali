@@ -4,7 +4,7 @@ import { z } from "zod";
 
 type MatchesInput = z.infer<typeof api.matches.list.input>;
 
-export function useMatches(filters?: MatchesInput) {
+export function useMatches(filters?: MatchesInput & { league?: string | null }) {
   // Serialize filters to use as query key dependency
   const filterKey = JSON.stringify(filters);
 
@@ -15,7 +15,7 @@ export function useMatches(filters?: MatchesInput) {
       const params = new URLSearchParams();
       if (filters) {
         Object.entries(filters).forEach(([key, value]) => {
-          if (value !== undefined) params.append(key, String(value));
+          if (value !== undefined && value !== null) params.append(key, String(value));
         });
       }
       

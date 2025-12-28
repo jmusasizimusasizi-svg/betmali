@@ -12,8 +12,10 @@ import { HighlightCard } from "@/components/HighlightCard";
 
 export default function Home() {
   const [activeSport, setActiveSport] = useState<string>("football");
+  const [activeLeague, setActiveLeague] = useState<string | null>(null);
   const [betslipTab, setBetslipTab] = useState<"betslip" | "recent" | "live">("betslip");
-  const { data: matches, isLoading } = useMatches({ sport: activeSport });
+  const [leagueMatchLimits, setLeagueMatchLimits] = useState<Record<string, number>>({});
+  const { data: matches, isLoading } = useMatches({ sport: activeSport, league: activeLeague });
   const { items } = useBetslip();
 
   const highlightMatches = matches?.filter(m => m.isHighlight) || [];
@@ -89,7 +91,12 @@ export default function Home() {
       <div className="flex flex-1 overflow-hidden">
         {/* Left Sidebar - Navigation */}
         <aside className="w-48 shrink-0 border-r border-border bg-card overflow-hidden text-[11px]">
-          <Navigation activeSport={activeSport} setActiveSport={setActiveSport} />
+          <Navigation 
+            activeSport={activeSport} 
+            setActiveSport={setActiveSport} 
+            activeLeague={activeLeague} 
+            setActiveLeague={setActiveLeague} 
+          />
         </aside>
 
         {/* Center Content */}
@@ -163,7 +170,7 @@ export default function Home() {
 
                       {/* Match Rows */}
                       <div className="divide-y divide-border/30">
-                        {leagueMatches.slice(0, 8).map(match => (
+                        {leagueMatches.slice(0, leagueMatchLimits[leagueName] || 8).map(match => (
                           <div key={match.id} className="grid grid-cols-[1.8fr,repeat(3,60px),12px,repeat(2,60px),12px,repeat(2,60px)] gap-0 px-3 py-2 hover:bg-secondary/5 transition-colors items-center text-[10px]">
                             
                             {/* Match Info */}
@@ -207,10 +214,13 @@ export default function Home() {
                       </div>
 
                       {/* Show More */}
-                      {leagueMatches.length > 8 && (
+                      {(leagueMatchLimits[leagueName] || 8) < leagueMatches.length && (
                         <div className="px-3 py-2 bg-secondary/10 border-t border-border/30 text-center">
-                          <button className="text-[9px] font-bold text-muted-foreground hover:text-primary transition-colors">
-                            SHOW MORE +{leagueMatches.length - 8}
+                          <button 
+                            onClick={() => setLeagueMatchLimits(prev => ({ ...prev, [leagueName]: (prev[leagueName] || 8) + 8 }))}
+                            className="text-[9px] font-bold text-muted-foreground hover:text-primary transition-colors"
+                          >
+                            SHOW MORE +{Math.min(8, leagueMatches.length - (leagueMatchLimits[leagueName] || 8))}
                           </button>
                         </div>
                       )}

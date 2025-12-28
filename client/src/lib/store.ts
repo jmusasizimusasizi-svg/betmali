@@ -33,7 +33,13 @@ export const useBetslip = create<BetslipState>((set) => ({
       (i) => i.matchId === item.matchId && i.selection === item.selection
     );
     if (exists) return state;
-    return { items: [...state.items, item], isOpen: true };
+    
+    // Remove any existing selections from the same match
+    const filteredItems = state.items.filter(
+      (i) => i.matchId !== item.matchId
+    );
+    
+    return { items: [...filteredItems, item], isOpen: true };
   }),
   removeItem: (matchId, selection) => set((state) => ({
     items: state.items.filter(

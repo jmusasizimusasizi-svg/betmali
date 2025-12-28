@@ -46,7 +46,7 @@ export function OddsButton({ match, selection, odds, label, className }: OddsBut
     <button
       onClick={handleClick}
       className={cn(
-        "flex items-center justify-center h-7 rounded bg-secondary/50 hover:bg-primary/20 transition-all border border-transparent text-[9px] font-bold",
+        "flex items-center justify-center h-7 mx-0.5 rounded bg-secondary/50 hover:bg-primary/20 transition-all border border-transparent text-[9px] font-bold",
         isSelected && "bg-primary text-primary-foreground hover:bg-primary border-primary",
         className
       )}

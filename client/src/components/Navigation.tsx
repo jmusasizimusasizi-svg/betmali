@@ -6,18 +6,38 @@ import { useSports, useLeagues } from "@/hooks/use-sports-leagues";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
-export function Navigation({ activeSport, setActiveSport }: { activeSport: string | null, setActiveSport: (s: string) => void }) {
+export function Navigation({ activeSport, setActiveSport, activeLeague, setActiveLeague }: { 
+  activeSport: string | null, 
+  setActiveSport: (s: string) => void,
+  activeLeague: string | null,
+  setActiveLeague: (l: string | null) => void 
+}) {
   const { data: leagues } = useLeagues();
   const { data: sports } = useSports();
   const [search, setSearch] = useState("");
+  const [showMoreLeagues, setShowMoreLeagues] = useState(false);
 
   const popularLeagues = leagues?.filter(l => l.isPopular) || [];
+  const displayedLeagues = showMoreLeagues ? leagues || [] : popularLeagues;
   
   const leaguesByCountry = leagues?.reduce((acc, league) => {
     if (!acc[league.country]) acc[league.country] = [];
     acc[league.country].push(league);
     return acc;
   }, {} as Record<string, typeof leagues>) || {};
+
+  const getLeagueLogo = (leagueId: string) => {
+    switch (leagueId) {
+      case '576': // Serie A
+        return <img src="https://bmstatic.cloud/bmstorage/uof/tournaments/logos/big/23.png" className="w-4 h-4" />;
+      case '663': // Premier League
+        return <img src="https://bmstatic.cloud/bmstorage/uof/tournaments/logos/big/17.png" className="w-4 h-4" />;
+      case '2187': // Primeira Liga
+        return <img src="https://bmstatic.cloud/bmstorage/uof/tournaments/logos/big/23.png" className="w-4 h-4" />; // Using Serie A as placeholder, user didn't provide
+      default:
+        return <span className="text-base leading-none">⚽</span>;
+    }
+  };
 
   return (
     <div className="flex flex-col h-full bg-card text-[10px]">
@@ -39,24 +59,102 @@ export function Navigation({ activeSport, setActiveSport }: { activeSport: strin
             <h3 className="text-[8px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
               <Flame className="w-2.5 h-2.5 text-orange-500" /> 
               Popular Leagues
-              <span className="text-[8px] ml-auto">9</span>
+              <span className="text-[8px] ml-auto">{displayedLeagues.length}</span>
             </h3>
             <div className="space-y-0.5">
-              {popularLeagues.map(league => (
+              {displayedLeagues.map(league => (
                 <button
                   key={league.id}
-                  className="w-full flex items-center gap-2 px-1.5 py-1.5 rounded hover:bg-secondary/30 text-[9px] text-foreground/80 hover:text-foreground transition-colors group"
+                  onClick={() => {
+                    setActiveSport("football");
+                    setActiveLeague(league.id);
+                  }}
+                  className={cn(
+                    "w-full flex items-center gap-2 px-1.5 py-1.5 rounded hover:bg-secondary/30 text-[9px] text-foreground/80 hover:text-foreground transition-colors group",
+                    activeLeague === league.id && "bg-primary/10 text-primary"
+                  )}
                 >
-                  <span className="text-base leading-none">{league.flag || "⚽"}</span>
+                  {getLeagueLogo(league.id)}
                   <span className="flex-1 text-left truncate">{league.name}</span>
                   <span className="text-[8px] text-muted-foreground group-hover:text-primary transition-colors">
                     {Math.floor(Math.random() * 20) + 1}
                   </span>
                 </button>
               ))}
+              {/* Serie A / LaLiga specific button */}
+              <button
+                onClick={() => {
+                  setActiveSport("football");
+                  setActiveLeague("laliga");
+                }}
+                className={cn(
+                  "w-full flex items-center gap-2 px-1.5 py-1.5 rounded hover:bg-secondary/30 text-[9px] text-foreground/80 hover:text-foreground transition-colors group",
+                  activeLeague === "laliga" && "bg-primary/10 text-primary"
+                )}
+              >
+                <img src="https://bmstatic.cloud/bmstorage/uof/tournaments/logos/d012a572-073a-4971-85c9-38809159cb11.svg" className="w-4 h-4" />
+                <span className="flex-1 text-left truncate">LaLiga</span>
+                <span className="text-[8px] text-muted-foreground group-hover:text-primary transition-colors">
+                  {Math.floor(Math.random() * 20) + 1}
+                </span>
+              </button>
+              {/* Serie A specific button */}
+              <button
+                onClick={() => {
+                  setActiveSport("football");
+                  setActiveLeague("seriea");
+                }}
+                className={cn(
+                  "w-full flex items-center gap-2 px-1.5 py-1.5 rounded hover:bg-secondary/30 text-[9px] text-foreground/80 hover:text-foreground transition-colors group",
+                  activeLeague === "seriea" && "bg-primary/10 text-primary"
+                )}
+              >
+                <img src="https://bmstatic.cloud/bmstorage/uof/tournaments/logos/big/23.png" className="w-4 h-4" />
+                <span className="flex-1 text-left truncate">Serie A</span>
+                <span className="text-[8px] text-muted-foreground group-hover:text-primary transition-colors">
+                  {Math.floor(Math.random() * 20) + 1}
+                </span>
+              </button>
+              {/* Premier League specific button */}
+              <button
+                onClick={() => {
+                  setActiveSport("football");
+                  setActiveLeague("premier");
+                }}
+                className={cn(
+                  "w-full flex items-center gap-2 px-1.5 py-1.5 rounded hover:bg-secondary/30 text-[9px] text-foreground/80 hover:text-foreground transition-colors group",
+                  activeLeague === "premier" && "bg-primary/10 text-primary"
+                )}
+              >
+                <img src="https://bmstatic.cloud/bmstorage/uof/tournaments/logos/big/17.png" className="w-4 h-4" />
+                <span className="flex-1 text-left truncate">Premier League</span>
+                <span className="text-[8px] text-muted-foreground group-hover:text-primary transition-colors">
+                  {Math.floor(Math.random() * 20) + 1}
+                </span>
+              </button>
+              {/* UEFA Champions League specific button */}
+              <button
+                onClick={() => {
+                  setActiveSport("football");
+                  setActiveLeague("champions");
+                }}
+                className={cn(
+                  "w-full flex items-center gap-2 px-1.5 py-1.5 rounded hover:bg-secondary/30 text-[9px] text-foreground/80 hover:text-foreground transition-colors group",
+                  activeLeague === "champions" && "bg-primary/10 text-primary"
+                )}
+              >
+                <img src="https://bmstatic.cloud/bmstorage/uof/tournaments/logos/9ca17038-9f19-4507-bef4-9d035e4dd156.svg" className="w-4 h-4" />
+                <span className="flex-1 text-left truncate">UEFA Champions League</span>
+                <span className="text-[8px] text-muted-foreground group-hover:text-primary transition-colors">
+                  {Math.floor(Math.random() * 20) + 1}
+                </span>
+              </button>
             </div>
-            <button className="text-[8px] font-bold text-muted-foreground hover:text-primary transition-colors">
-              SHOW MORE +5
+            <button 
+              onClick={() => setShowMoreLeagues(!showMoreLeagues)}
+              className="text-[8px] font-bold text-muted-foreground hover:text-primary transition-colors"
+            >
+              {showMoreLeagues ? 'SHOW LESS' : 'SHOW MORE +5'}
             </button>
           </div>
 

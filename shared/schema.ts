@@ -4,14 +4,14 @@ import { z } from "zod";
 
 // Sports & Leagues
 export const sports = pgTable("sports", {
-  id: serial("id").primaryKey(),
+  id: text("id").primaryKey(),
   name: text("name").notNull(), // e.g., Football, Basketball
   slug: text("slug").notNull().unique(),
 });
 
 export const leagues = pgTable("leagues", {
-  id: serial("id").primaryKey(),
-  sportId: integer("sport_id").notNull(),
+  id: text("id").primaryKey(),
+  sportId: text("sport_id").notNull(),
   name: text("name").notNull(), // e.g., Premier League
   country: text("country").notNull(), // e.g., England
   flag: text("flag"), // Emoji or url
@@ -20,8 +20,8 @@ export const leagues = pgTable("leagues", {
 
 // Matches
 export const matches = pgTable("matches", {
-  id: serial("id").primaryKey(),
-  leagueId: integer("league_id").notNull(),
+  id: text("id").primaryKey(),
+  leagueId: text("league_id").notNull(),
   homeTeam: text("home_team").notNull(),
   awayTeam: text("away_team").notNull(),
   homeLogo: text("home_logo"),
@@ -54,8 +54,8 @@ export const matches = pgTable("matches", {
 
 // Betslip
 export const bets = pgTable("bets", {
-  id: serial("id").primaryKey(),
-  matchId: integer("match_id").notNull(),
+  id: text("id").primaryKey(),
+  matchId: text("match_id").notNull(),
   selection: text("selection").notNull(), // '1', 'X', '2', etc.
   odds: decimal("odds", { precision: 10, scale: 3 }).notNull(),
   stake: decimal("stake", { precision: 10, scale: 2 }).notNull(),
